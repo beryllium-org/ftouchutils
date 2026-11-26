@@ -17,11 +17,14 @@ if not ("h" in vr("opts")["o"] or "help" in vr("opts")["o"]):
         if not vr("i2c").try_lock():
             raise RuntimeError("I2C bus in use")
         vr("i2c").unlock()
-        be.based.run("mknod ftouch")
-        vr("node", be.api.getvar("return"))
+        be.api.setvar("argj", "mknod ftouch")
+        be.api.subscript("/bin/mknod.py")
+        vr("node", be.api.getvar("out"))
+        be.api.setvar("out", None)
         be.api.subscript("/bin/stringproccessing/devid.py")
         try:
             from adafruit_focaltouch import Adafruit_FocalTouch
+
             be.devices["ftouch"][vr("dev_id")] = Adafruit_FocalTouch(vr("i2c"))
             del Adafruit_FocalTouch
             be.api.setvar("return", "0")
